@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel – Study Sphere</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#07090f;--surface:#0d1117;--card:#111827;--border:#1e2d3d;
+      --green:#00d68f;--green2:#00b377;--text:#e8ecf4;--muted:#8b9ab5;
+      --red:#f87171;--yellow:#fbbf24;--blue:#60a5fa;
+    }
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;}
+
+    /* LOGIN SCREEN */
+    #loginScreen{
+      min-height:100vh;display:flex;align-items:center;justify-content:center;
+      background:var(--bg);
+    }
+    .login-box{
+      background:var(--card);border:1px solid var(--border);border-radius:24px;
+      padding:48px 36px;width:100%;max-width:400px;text-align:center;
+    }
+    .login-logo{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:8px;}
+    .login-logo span:first-child{color:var(--green);}
+    .login-sub{color:var(--muted);margin-bottom:36px;font-size:14px;}
+    .form-group{margin-bottom:16px;text-align:left;}
+    .form-group label{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+    .form-group input{
+      width:100%;background:var(--surface);border:1px solid var(--border);
+      border-radius:10px;padding:12px 16px;color:var(--text);font-size:14px;
+      font-family:'DM Sans',sans-serif;outline:none;transition:0.2s;
+    }
+    .form-group input:focus{border-color:var(--green);}
+    .login-btn{
+      width:100%;background:var(--green);color:#000;font-weight:700;font-size:15px;
+      padding:14px;border-radius:10px;border:none;cursor:pointer;margin-top:8px;
+      font-family:'DM Sans',sans-serif;transition:0.2s;
+    }
+    .login-btn:hover{background:var(--green2);}
+    .login-error{color:var(--red);font-size:13px;margin-top:12px;display:none;}
+
+    /* ADMIN LAYOUT */
+    #adminApp{display:none;}
+    .admin-wrap{display:flex;min-height:100vh;}
+
+    /* SIDEBAR */
+    .sidebar{
+      width:240px;background:var(--surface);border-right:1px solid var(--border);
+      flex-shrink:0;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;
+    }
+    .sidebar-logo{
+      padding:24px 20px;border-bottom:1px solid var(--border);
+      font-family:'Syne',sans-serif;font-size:18px;font-weight:800;
+    }
+    .sidebar-logo span:first-child{color:var(--green);}
+    .sidebar-logo small{display:block;font-size:11px;color:var(--muted);font-family:'DM Sans',sans-serif;margin-top:2px;}
+    .sidebar-nav{padding:16px 12px;flex:1;}
+    .nav-section{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:8px 8px 4px;margin-top:12px;}
+    .nav-item{
+      display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;
+      cursor:pointer;color:var(--muted);transition:0.2s;font-size:14px;font-weight:500;
+      margin-bottom:2px;
+    }
+    .nav-item:hover,.nav-item.active{background:var(--card);color:var(--text);}
+    .nav-item.active{color:var(--green);}
+    .nav-item .icon{font-size:16px;width:20px;text-align:center;}
+    .sidebar-bottom{padding:16px 12px;border-top:1px solid var(--border);}
+    .logout-btn{
+      width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;
+      border-radius:10px;background:none;border:1px solid var(--border);
+      color:var(--red);cursor:pointer;font-size:14px;font-family:'DM Sans',sans-serif;
+      transition:0.2s;
+    }
+    .logout-btn:hover{background:rgba(248,113,113,0.08);}
+
+    /* MAIN */
+    .main{margin-left:240px;flex:1;padding:28px;min-height:100vh;}
+    .page{display:none;}
+    .page.active{display:block;}
+    .page-header{margin-bottom:28px;}
+    .page-header h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:4px;}
+    .page-header p{color:var(--muted);font-size:14px;}
+
+    /* STATS GRID */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+    .stat-card{
+      background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 24px;
+    }
+    .stat-card-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+    .stat-card-num{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--green);}
+    .stat-card-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+
+    /* TABLE */
+    .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;}
+    .table-head{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:18px 20px;border-bottom:1px solid var(--border);
+    }
+    .table-head h3{font-size:15px;font-weight:700;}
+    table{width:100%;border-collapse:collapse;}
+    th{padding:12px 16px;text-align:left;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+    td{padding:14px 16px;font-size:14px;border-bottom:1px solid rgba(30,45,61,0.5);}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:rgba(255,255,255,0.02);}
+    .badge{
+      display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;
+    }
+    .badge-green{background:rgba(0,214,143,0.12);color:var(--green);}
+    .badge-blue{background:rgba(96,165,250,0.12);color:var(--blue);}
+    .badge-yellow{background:rgba(251,191,36,0.12);color:var(--yellow);}
+    .badge-red{background:rgba(248,113,113,0.12);color:var(--red);}
+
+    /* BUTTONS */
+    .btn{
+      padding:9px 18px;border-radius:8px;font-size:13px;font-weight:600;
+      cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:0.2s;
+    }
+    .btn-green{background:var(--green);color:#000;}
+    .btn-green:hover{background:var(--green2);}
+    .btn-ghost{background:none;border:1px solid var(--border);color:var(--text);}
+    .btn-ghost:hover{border-color:var(--green);color:var(--green);}
+    .btn-red{background:none;border:1px solid var(--border);color:var(--red);}
+    .btn-red:hover{background:rgba(248,113,113,0.1);}
+    .btn-sm{padding:6px 12px;font-size:12px;}
+
+    /* FORM */
+    .form-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;margin-bottom:24px;}
+    .form-wrap h3{font-size:16px;font-weight:700;margin-bottom:20px;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+    @media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+    .field{margin-bottom:16px;}
+    .field label{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+    .field input,.field select,.field textarea{
+      width:100%;background:var(--surface);border:1px solid var(--border);
+      border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;
+      font-family:'DM Sans',sans-serif;outline:none;transition:0.2s;resize:vertical;
+    }
+    .field input:focus,.field select,.field textarea:focus{border-color:var(--green);}
+    .field select option{background:var(--surface);}
+    .form-actions{display:flex;gap:12px;margin-top:8px;}
+
+    /* TOAST */
+    .toast{
+      position:fixed;bottom:24px;right:24px;background:var(--card);border:1px solid var(--green);
+      border-radius:12px;padding:14px 20px;font-size:14px;font-weight:600;
+      color:var(--green);z-index:9999;transform:translateY(80px);opacity:0;transition:0.3s;
+    }
+    .toast.show{transform:none;opacity:1;}
+
+    /* MOBILE */
+    @media(max-width:768px){
+      .sidebar{display:none;}
+      .main{margin-left:0;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo"><span>Study</span><span>Sphere</span></div>
+    <div class="login-sub">Admin Panel — Secure Access</div>
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="admin" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">🔐 Login to Admin</button>
+    <div class="login-error" id="loginErr">❌ Invalid credentials. Try admin / admin123</div>
+  </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="adminApp">
+  <div class="admin-wrap">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <span>Study</span><span>Sphere</span>
+        <small>Admin Dashboard</small>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">Overview</div>
+        <div class="nav-item active" onclick="showPage('dashboard',this)">
+          <span class="icon">📊</span> Dashboard
+        </div>
+
+        <div class="nav-section">Content</div>
+        <div class="nav-item" onclick="showPage('notes',this)">
+          <span class="icon">📖</span> Notes
+        </div>
+        <div class="nav-item" onclick="showPage('videos',this)">
+          <span class="icon">🎬</span> Videos
+        </div>
+        <div class="nav-item" onclick="showPage('pdfs',this)">
+          <span class="icon">📄</span> PDFs
+        </div>
+        <div class="nav-item" onclick="showPage('questions',this)">
+          <span class="icon">📝</span> Questions
+        </div>
+
+        <div class="nav-section">Management</div>
+        <div class="nav-item" onclick="showPage('subjects',this)">
+          <span class="icon">📚</span> Subjects
+        </div>
+        <div class="nav-item" onclick="showPage('users',this)">
+          <span class="icon">👥</span> Users
+        </div>
+        <div class="nav-item" onclick="showPage('settings',this)">
+          <span class="icon">⚙️</span> Settings
+        </div>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <p>Welcome back, Admin! Here's your Study Sphere overview.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">Total Notes</div>
+            <div class="stat-card-num" id="s-notes">0</div>
+            <div class="stat-card-sub">Across all subjects</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Total Videos</div>
+            <div class="stat-card-num" id="s-videos">0</div>
+            <div class="stat-card-sub">Video lessons</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">PDFs Uploaded</div>
+            <div class="stat-card-num" id="s-pdfs">0</div>
+            <div class="stat-card-sub">Downloadable</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Questions</div>
+            <div class="stat-card-num" id="s-ques">0</div>
+            <div class="stat-card-sub">Exam questions</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><h3>Recent Content</h3></div>
+          <table>
+            <thead><tr><th>Title</th><th>Type</th><th>Subject</th><th>Status</th></tr></thead>
+            <tbody id="dashRecent">
+              <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:28px;">No content yet. Add from the menus.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NOTES -->
+      <div class="page" id="page-notes">
+        <div class="page-header"><h1>📖 Notes</h1><p>Manage all study notes by subject</p></div>
+        <div class="form-wrap">
+          <h3>➕ Add New Note</h3>
+          <div class="form-row">
+            <div class="field"><label>Title</label><input type="text" id="n-title" placeholder="e.g. Real Numbers - Chapter 1"/></div>
+            <div class="field"><label>Subject</label>
+              <select id="n-subject">
+                <option>Mathematics</option><option>Science</option>
+                <option>English</option><option>Social Science</option><option>Hindi</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Content / Description</label><textarea id="n-content" rows="4" placeholder="Write the note content or description here..."></textarea></div>
+          <div class="form-row">
+            <div class="field"><label>Chapter No.</label><input type="number" id="n-chapter" placeholder="1"/></div>
+            <div class="field"><label>Status</label>
+              <select id="n-status"><option>Published</option><option>Draft</option></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-green" onclick="addItem('notes')">✅ Save Note</button>
+            <button class="btn btn-ghost" onclick="clearForm('notes')">Clear</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><h3>All Notes</h3><span id="notes-count" style="color:var(--muted);font-size:13px;">0 notes</span></div>
+          <table><thead><tr><th>Title</th><th>Subject</th><th>Chapter</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="notes-table"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No notes added yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- VIDEOS -->
+      <div class="page" id="page-videos">
+        <div class="page-header"><h1>🎬 Videos</h1><p>Manage video lessons</p></div>
+        <div class="form-wrap">
+          <h3>➕ Add New Video</h3>
+          <div class="form-row">
+            <div class="field"><label>Title</label><input type="text" id="v-title" placeholder="e.g. Quadratic Equations Explained"/></div>
+            <div class="field"><label>Subject</label>
+              <select id="v-subject">
+                <option>Mathematics</option><option>Science</option>
+                <option>English</option><option>Social Science</option><option>Hindi</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>YouTube Video URL</label><input type="url" id="v-url" placeholder="https://youtube.com/watch?v=..."/></div>
+          <div class="form-row">
+            <div class="field"><label>Duration</label><input type="text" id="v-duration" placeholder="e.g. 12:35"/></div>
+            <div class="field"><label>Status</label>
+              <select id="v-status"><option>Published</option><option>Draft</option></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-green" onclick="addItem('videos')">✅ Save Video</button>
+            <button class="btn btn-ghost" onclick="clearForm('videos')">Clear</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><h3>All Videos</h3><span id="videos-count" style="color:var(--muted);font-size:13px;">0 videos</span></div>
+          <table><thead><tr><th>Title</th><th>Subject</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="videos-table"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No videos added yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PDFS -->
+      <div class="page" id="page-pdfs">
+        <div class="page-header"><h1>📄 PDFs</h1><p>Upload and manage PDF resources</p></div>
+        <div class="form-wrap">
+          <h3>➕ Add New PDF</h3>
+          <div class="form-row">
+            <div class="field"><label>Title</label><input type="text" id="p-title" placeholder="e.g. Science Chapter 5 Notes PDF"/></div>
+            <div class="field"><label>Subject</label>
+              <select id="p-subject">
+                <option>Mathematics</option><option>Science</option>
+                <option>English</option><option>Social Science</option><option>Hindi</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Download URL / Google Drive Link</label><input type="url" id="p-url" placeholder="https://drive.google.com/..."/></div>
+          <div class="form-row">
+            <div class="field"><label>File Size</label><input type="text" id="p-size" placeholder="e.g. 2.4 MB"/></div>
+            <div class="field"><label>Status</label>
+              <select id="p-status"><option>Published</option><option>Draft</option></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-green" onclick="addItem('pdfs')">✅ Save PDF</button>
+            <button class="btn btn-ghost" onclick="clearForm('pdfs')">Clear</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><h3>All PDFs</h3><span id="pdfs-count" style="color:var(--muted);font-size:13px;">0 PDFs</span></div>
+          <table><thead><tr><th>Title</th><th>Subject</th><th>Size</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="pdfs-table"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">No PDFs added yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- QUESTIONS -->
+      <div class="page" id="page-questions">
+        <div class="page-header"><h1>📝 Important Questions</h1><p>Manage exam-focused questions</p></div>
+        <div class="form-wrap">
+          <h3>➕ Add New Question</h3>
+          <div class="form-row">
+            <div class="field"><label>Subject</label>
+              <select id="q-subject">
+                <option>Mathematics</option><option>Science</option>
+                <option>English</option><option>Social Science</option><option>Hindi</option>
+              </select>
+            </div>
+            <div class="field"><label>Type</label>
+              <select id="q-type">
+                <option>Short Answer</option><option>Long Answer</option>
+                <option>MCQ</option><option>Very Short Answer</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label>Question</label><textarea id="q-question" rows="3" placeholder="Write the question here..."></textarea></div>
+          <div class="field"><label>Answer / Hint</label><textarea id="q-answer" rows="3" placeholder="Write the answer or hint..."></textarea></div>
+          <div class="form-row">
+            <div class="field"><label>Marks</label><input type="number" id="q-marks" placeholder="3"/></div>
+            <div class="field"><label>Status</label>
+              <select id="q-status"><option>Published</option><option>Draft</option></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-green" onclick="addItem('questions')">✅ Save Question</button>
+            <button class="btn btn-ghost" onclick="clearForm('questions')">Clear</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-head"><h3>All Questions</h3><span id="questions-count" style="color:var(--muted);font-size:13px;">0 questions</span></div>
+          <table><thead><tr><th>Question</th><th>Subject</th><th>Type</th><th>Marks</th><th>Status</th><th>Del</th></tr></thead>
+          <tbody id="questions-table"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No questions added yet.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SUBJECTS -->
+      <div class="page" id="page-subjects">
+        <div class="page-header"><h1>📚 Subjects</h1><p>Manage CBSE Class 10 subjects</p></div>
+        <div class="stats-grid">
+          <div class="stat-card" style="background:rgba(0,214,143,0.05);border-color:rgba(0,214,143,0.2);">
+            <div class="stat-card-label">📐 Mathematics</div>
+            <div class="stat-card-num" style="font-size:20px;">Ch 1–15</div>
+            <div class="stat-card-sub">Real Numbers → Probability</div>
+          </div>
+          <div class="stat-card" style="background:rgba(96,165,250,0.05);border-color:rgba(96,165,250,0.2);">
+            <div class="stat-card-label">🔬 Science</div>
+            <div class="stat-card-num" style="font-size:20px;">Ch 1–16</div>
+            <div class="stat-card-sub">Chemical Reactions → Electricity</div>
+          </div>
+          <div class="stat-card" style="background:rgba(251,191,36,0.05);border-color:rgba(251,191,36,0.2);">
+            <div class="stat-card-label">📖 English</div>
+            <div class="stat-card-num" style="font-size:20px;">2 Books</div>
+            <div class="stat-card-sub">First Flight + Footprints</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">🗺️ Social Science</div>
+            <div class="stat-card-num" style="font-size:20px;">4 Parts</div>
+            <div class="stat-card-sub">History, Geo, Pol, Eco</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">🔤 Hindi</div>
+            <div class="stat-card-num" style="font-size:20px;">2 Books</div>
+            <div class="stat-card-sub">Sparsh + Sanchayan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div class="page" id="page-users">
+        <div class="page-header"><h1>👥 Users</h1><p>Manage admin users</p></div>
+        <div class="table-wrap">
+          <div class="table-head"><h3>Admin Users</h3></div>
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Admin</strong></td>
+                <td>admin@studysphere.in</td>
+                <td><span class="badge badge-green">Super Admin</span></td>
+                <td><span class="badge badge-green">Active</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="page-header"><h1>⚙️ Settings</h1><p>Website configuration</p></div>
+        <div class="form-wrap">
+          <h3>Site Settings</h3>
+          <div class="field"><label>Site Name</label><input type="text" value="Study Sphere"/></div>
+          <div class="field"><label>Tagline</label><input type="text" value="Learn Smart, Score Better"/></div>
+          <div class="field"><label>Class</label><input type="text" value="CBSE Class 10"/></div>
+          <div class="field"><label>Contact Email</label><input type="email" placeholder="contact@studysphere.in"/></div>
+          <div class="form-actions">
+            <button class="btn btn-green" onclick="showToast('✅ Settings saved!')">Save Settings</button>
+          </div>
+        </div>
+        <div class="form-wrap">
+          <h3>Change Password</h3>
+          <div class="field"><label>Current Password</label><input type="password" placeholder="••••••••"/></div>
+          <div class="field"><label>New Password</label><input type="password" placeholder="••••••••"/></div>
+          <div class="form-actions">
+            <button class="btn btn-green" onclick="showToast('✅ Password updated!')">Update Password</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── AUTH ───
+  function doLogin(){
+    const u=document.getElementById('loginUser').value.trim();
+    const p=document.getElementById('loginPass').value.trim();
+    if(u==='admin'&&p==='admin123'){
+      document.getElementById('loginScreen').style.display='none';
+      document.getElementById('adminApp').style.display='block';
+      updateDashboard();
+    } else {
+      document.getElementById('loginErr').style.display='block';
+    }
+  }
+  function logout(){
+    document.getElementById('adminApp').style.display='none';
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('loginUser').value='';
+    document.getElementById('loginPass').value='';
+  }
+
+  // ─── NAVIGATION ───
+  function showPage(id,el){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    document.getElementById('page-'+id).classList.add('active');
+    if(el)el.classList.add('active');
+  }
+
+  // ─── DATA ───
+  const db={notes:[],videos:[],pdfs:[],questions:[]};
+
+  function getSubjectBadge(s){
+    const map={Mathematics:'badge-green',Science:'badge-blue',English:'badge-yellow','Social Science':'badge-red',Hindi:'badge-green'};
+    return `<span class="badge ${map[s]||'badge-blue'}">${s}</span>`;
+  }
+  function getStatusBadge(s){
+    return `<span class="badge ${s==='Published'?'badge-green':'badge-yellow'}">${s}</span>`;
+  }
+
+  // ─── ADD ITEMS ───
+  function addItem(type){
+    const id=Date.now();
+    if(type==='notes'){
+      const title=document.getElementById('n-title').value.trim();
+      const subject=document.getElementById('n-subject').value;
+      const chapter=document.getElementById('n-chapter').value||'1';
+      const status=document.getElementById('n-status').value;
+      if(!title){showToast('⚠️ Please enter a title!');return;}
+      db.notes.push({id,title,subject,chapter,status});
+      renderTable('notes');clearForm('notes');
+    } else if(type==='videos'){
+      const title=document.getElementById('v-title').value.trim();
+      const subject=document.getElementById('v-subject').value;
+      const duration=document.getElementById('v-duration').value||'--';
+      const status=document.getElementById('v-status').value;
+      if(!title){showToast('⚠️ Please enter a title!');return;}
+      db.videos.push({id,title,subject,duration,status});
+      renderTable('videos');clearForm('videos');
+    } else if(type==='pdfs'){
+      const title=document.getElementById('p-title').value.trim();
+      const subject=document.getElementById('p-subject').value;
+      const size=document.getElementById('p-size').value||'--';
+      const status=document.getElementById('p-status').value;
+      if(!title){showToast('⚠️ Please enter a title!');return;}
+      db.pdfs.push({id,title,subject,size,status});
+      renderTable('pdfs');clearForm('pdfs');
+    } else if(type==='questions'){
+      const question=document.getElementById('q-question').value.trim();
+      const subject=document.getElementById('q-subject').value;
+      const qtype=document.getElementById('q-type').value;
+      const marks=document.getElementById('q-marks').value||'3';
+      const status=document.getElementById('q-status').value;
+      if(!question){showToast('⚠️ Please enter a question!');return;}
+      db.questions.push({id,question,subject,qtype,marks,status});
+      renderTable('questions');clearForm('questions');
+    }
+    updateDashboard();
+    showToast('✅ Saved successfully!');
+  }
+
+  function deleteItem(type,id){
+    db[type]=db[type].filter(x=>x.id!==id);
+    renderTable(type);updateDashboard();
+    showToast('🗑️ Deleted!');
+  }
+
+  function renderTable(type){
+    document.getElementById(type+'-count').textContent=db[type].length+' '+type;
+    const tbody=document.getElementById(type+'-table');
+    if(!db[type].length){
+      tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No ${type} added yet.</td></tr>`;
+      return;
+    }
+    if(type==='notes'){
+      tbody.innerHTML=db.notes.map(n=>`
+        <tr>
+          <td><strong>${n.title}</strong></td>
+          <td>${getSubjectBadge(n.subject)}</td>
+          <td>Ch ${n.chapter}</td>
+          <td>${getStatusBadge(n.status)}</td>
+          <td><button class="btn btn-red btn-sm" onclick="deleteItem('notes',${n.id})">🗑️</button></td>
+        </tr>`).join('');
+    } else if(type==='videos'){
+      tbody.innerHTML=db.videos.map(v=>`
+        <tr>
+          <td><strong>${v.title}</strong></td>
+          <td>${getSubjectBadge(v.subject)}</td>
+          <td>${v.duration}</td>
+          <td>${getStatusBadge(v.status)}</td>
+          <td><button class="btn btn-red btn-sm" onclick="deleteItem('videos',${v.id})">🗑️</button></td>
+        </tr>`).join('');
+    } else if(type==='pdfs'){
+      tbody.innerHTML=db.pdfs.map(p=>`
+        <tr>
+          <td><strong>${p.title}</strong></td>
+          <td>${getSubjectBadge(p.subject)}</td>
+          <td>${p.size}</td>
+          <td>${getStatusBadge(p.status)}</td>
+          <td><button class="btn btn-red btn-sm" onclick="deleteItem('pdfs',${p.id})">🗑️</button></td>
+        </tr>`).join('');
+    } else if(type==='questions'){
+      tbody.innerHTML=db.questions.map(q=>`
+        <tr>
+          <td style="max-width:220px;">${q.question.substring(0,60)}${q.question.length>60?'…':''}</td>
+          <td>${getSubjectBadge(q.subject)}</td>
+          <td>${q.qtype}</td>
+          <td>${q.marks}</td>
+          <td>${getStatusBadge(q.status)}</td>
+          <td><button class="btn btn-red btn-sm" onclick="deleteItem('questions',${q.id})">🗑️</button></td>
+        </tr>`).join('');
+    }
+  }
+
+  function clearForm(type){
+    const ids={notes:['n-title','n-content','n-chapter'],videos:['v-title','v-url','v-duration'],pdfs:['p-title','p-url','p-size'],questions:['q-question','q-answer','q-marks']};
+    (ids[type]||[]).forEach(id=>document.getElementById(id).value='');
+  }
+
+  function updateDashboard(){
+    document.getElementById('s-notes').textContent=db.notes.length;
+    document.getElementById('s-videos').textContent=db.videos.length;
+    document.getElementById('s-pdfs').textContent=db.pdfs.length;
+    document.getElementById('s-ques').textContent=db.questions.length;
+    const all=[...db.notes.map(x=>({...x,type:'Note'})),...db.videos.map(x=>({...x,type:'Video'})),...db.pdfs.map(x=>({...x,type:'PDF'})),...db.questions.map(x=>({...x,type:'Question',title:x.question.substring(0,40)+'…'}))];
+    const recent=all.slice(-5).reverse();
+    const tbody=document.getElementById('dashRecent');
+    if(!recent.length){tbody.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:28px;">No content yet. Add from the menus.</td></tr>';return;}
+    tbody.innerHTML=recent.map(x=>`<tr><td><strong>${x.title||x.question}</strong></td><td><span class="badge badge-blue">${x.type}</span></td><td>${x.subject||'—'}</td><td>${getStatusBadge(x.status)}</td></tr>`).join('');
+  }
+
+  function showToast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg;t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2500);
+  }
+</script>
+</body>
+</html>
